@@ -1,0 +1,73 @@
+C51 COMPILER V9.01   MAIN                                                                  12/24/2026 23:26:41 PAGE 1   
+
+
+C51 COMPILER V9.01, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN main.OBJ
+COMPILER INVOKED BY: f:\Keil\C51\BIN\C51.EXE main.c BROWSE DEBUG OBJECTEXTEND
+
+line level    source
+
+   1          #include <reg52.h>
+   2          #include <intrins.h>   /* _nop_() 声明在这里 */
+   3          
+   4          /*
+   5           * 流水灯逐渐点亮（P2.0 ~ P2.7）
+   6           * 共阳：0 亮，1 灭
+   7           * 晶振：11.0592MHz
+   8           *
+   9           * 1111 1110 → 1111 1100 → 1111 1000 → … → 0000 0000
+  10           * 从右边开始，亮的灯越来越多，最后全亮，再从头
+  11           */
+  12          
+  13          void Delay100ms(void)   //@11.0592MHz
+  14          {
+  15   1              unsigned char data i, j, k;
+  16   1      
+  17   1              _nop_();
+  18   1              _nop_();
+  19   1              i = 5;
+  20   1              j = 52;
+  21   1              k = 195;
+  22   1              do
+  23   1              {
+  24   2                      do
+  25   2                      {
+  26   3                              while (--k);
+  27   3                      } while (--j);
+  28   2              } while (--i);
+  29   1      }
+  30          
+  31          
+  32          void main(void)
+  33          {
+  34   1              unsigned char led;
+  35   1      
+  36   1              led = 0xFE;   /* 1111 1110：先亮最右边一盏 */
+  37   1      
+  38   1              while (1)
+  39   1              {
+  40   2                      P2 = led;       /* 直接输出，不用取反 */
+  41   2                      Delay100ms();
+  42   2      
+  43   2                      if (led == 0x00)   /* 已经到全 0（全亮） */
+  44   2                              led = 0xFE;    /* 回到 1111 1110 */
+  45   2                      else
+  46   2                              led <<= 1;     /* 左移：11111110 → 11111100 → 11111000 → … */
+  47   2              }
+  48   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     35    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+C51 COMPILER V9.01   MAIN                                                                  12/24/2026 23:26:41 PAGE 2   
+
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
