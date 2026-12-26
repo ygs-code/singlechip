@@ -1,0 +1,218 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        12/26/2026  18:17:28  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+E:\KEIL\C51\BIN\BL51.EXE mina.obj TO project
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  mina.obj (MINA)
+  E:\KEIL\C51\LIB\C51S.LIB (?C_STARTUP)
+  E:\KEIL\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  project (MINA)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     000DH     UNIT         ?DT?MINA
+                    0015H     000BH                  *** GAP ***
+            BIT     0020H.0   0000H.1   UNIT         ?BI?MINA
+                    0020H.1   0000H.7                *** GAP ***
+            IDATA   0021H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+                    000EH     07F2H                  *** GAP ***
+            CODE    0800H     008CH     UNIT         ?C_C51STARTUP
+            CODE    088CH     0049H     UNIT         ?PR?TIMER0_ISR?MINA
+            CODE    08D5H     003AH     UNIT         ?PR?UPDATEDISPBUF?MINA
+            CODE    090FH     0021H     UNIT         ?PR?DIGDISPLAY?MINA
+            CODE    0930H     001EH     UNIT         ?PR?_DELAY1MS?MINA
+            CODE    094EH     0018H     UNIT         ?PR?MAIN?MINA
+            CODE    0966H     0013H     UNIT         ?PR?TIMER0INIT?MINA
+            CODE    0979H     0013H     UNIT         ?PR?_SELECTDIGIT?MINA
+            CODE    098CH     0010H     UNIT         ?C_INITSEG
+            CODE    099CH     000BH     UNIT         ?CO?MINA
+
+
+
+OVERLAY MAP OF MODULE:   project (MINA)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MINA
+  +--> ?C_INITSEG
+
+?PR?MAIN?MINA
+  +--> ?PR?TIMER0INIT?MINA
+  +--> ?PR?UPDATEDISPBUF?MINA
+BL51 BANKED LINKER/LOCATER V6.22                                                      12/26/2026  18:17:28  PAGE 2
+
+
+  +--> ?PR?DIGDISPLAY?MINA
+
+?PR?DIGDISPLAY?MINA
+  +--> ?PR?_SELECTDIGIT?MINA
+  +--> ?CO?MINA
+  +--> ?PR?_DELAY1MS?MINA
+
+
+
+SYMBOL TABLE OF MODULE:  project (MINA)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MINA
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  C:088CH         PUBLIC        Timer0_ISR
+  C:0930H         PUBLIC        _Delay1ms
+  B:00A8H.7       PUBLIC        EA
+  D:0008H         PUBLIC        ms_cnt
+  D:00A8H         PUBLIC        IE
+  C:08D5H         PUBLIC        UpdateDispBuf
+  B:0020H.0       PUBLIC        time_update
+  D:00B8H         PUBLIC        IP
+  C:099CH         PUBLIC        SegCode
+  C:094EH         PUBLIC        main
+  D:000AH         PUBLIC        DispBuf
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:0088H         PUBLIC        TCON
+  D:0012H         PUBLIC        sec
+  D:0013H         PUBLIC        hour
+  D:0014H         PUBLIC        min
+  B:00A8H.1       PUBLIC        ET0
+  C:0966H         PUBLIC        Timer0Init
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  B:0088H.4       PUBLIC        TR0
+  C:0979H         PUBLIC        _SelectDigit
+  B:00A0H.2       PUBLIC        LSA
+  B:00A0H.3       PUBLIC        LSB
+  B:00A0H.4       PUBLIC        LSC
+  D:00C8H         PUBLIC        T2CON
+  C:090FH         PUBLIC        DigDisplay
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          TIMER0INIT
+  C:0966H         LINE#         72
+  C:0966H         LINE#         73
+  C:0969H         LINE#         74
+  C:096CH         LINE#         75
+  C:096FH         LINE#         76
+  C:0972H         LINE#         77
+  C:0974H         LINE#         78
+BL51 BANKED LINKER/LOCATER V6.22                                                      12/26/2026  18:17:28  PAGE 3
+
+
+  C:0976H         LINE#         79
+  C:0978H         LINE#         80
+  -------         ENDPROC       TIMER0INIT
+  -------         PROC          TIMER0_ISR
+  C:088CH         LINE#         87
+  C:0890H         LINE#         88
+  C:0893H         LINE#         89
+  C:0896H         LINE#         91
+  C:089EH         LINE#         92
+  C:08A7H         LINE#         93
+  C:08ADH         LINE#         94
+  C:08AFH         LINE#         95
+  C:08B5H         LINE#         96
+  C:08B8H         LINE#         97
+  C:08BAH         LINE#         98
+  C:08C0H         LINE#         99
+  C:08C3H         LINE#         100
+  C:08C5H         LINE#         101
+  C:08CBH         LINE#         102
+  C:08CEH         LINE#         103
+  C:08CEH         LINE#         104
+  C:08CEH         LINE#         105
+  C:08D0H         LINE#         106
+  C:08D0H         LINE#         107
+  -------         ENDPROC       TIMER0_ISR
+  -------         PROC          UPDATEDISPBUF
+  C:08D5H         LINE#         113
+  C:08D5H         LINE#         114
+  C:08DDH         LINE#         115
+  C:08E6H         LINE#         116
+  C:08E9H         LINE#         117
+  C:08F1H         LINE#         118
+  C:08FAH         LINE#         119
+  C:08FDH         LINE#         120
+  C:0905H         LINE#         121
+  C:090EH         LINE#         122
+  -------         ENDPROC       UPDATEDISPBUF
+  -------         PROC          _DELAY1MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0006H         SYMBOL        i
+  D:0004H         SYMBOL        j
+  -------         ENDDO         
+  C:0930H         LINE#         125
+  C:0930H         LINE#         127
+  C:0939H         LINE#         128
+  C:094DH         LINE#         130
+  -------         ENDPROC       _DELAY1MS
+  -------         PROC          _SELECTDIGIT
+  D:0007H         SYMBOL        pos
+  C:0979H         LINE#         133
+  C:0979H         LINE#         134
+  C:097DH         LINE#         135
+  C:0983H         LINE#         136
+  C:098BH         LINE#         137
+  -------         ENDPROC       _SELECTDIGIT
+  -------         PROC          DIGDISPLAY
+BL51 BANKED LINKER/LOCATER V6.22                                                      12/26/2026  18:17:28  PAGE 4
+
+
+  -------         DO            
+  D:0003H         SYMBOL        i
+  -------         ENDDO         
+  C:090FH         LINE#         147
+  C:090FH         LINE#         150
+  C:0911H         LINE#         151
+  C:0916H         LINE#         152
+  C:0921H         LINE#         153
+  C:0928H         LINE#         154
+  C:092BH         LINE#         155
+  C:092FH         LINE#         156
+  -------         ENDPROC       DIGDISPLAY
+  -------         PROC          MAIN
+  C:094EH         LINE#         158
+  C:094EH         LINE#         159
+  C:0951H         LINE#         160
+  C:0953H         LINE#         162
+  C:0956H         LINE#         163
+  C:0959H         LINE#         165
+  C:0959H         LINE#         167
+  C:095CH         LINE#         168
+  C:095EH         LINE#         169
+  C:0961H         LINE#         170
+  C:0961H         LINE#         172
+  C:0964H         LINE#         173
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MINA
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 011DH BYTE (13%) *
+******************************************************************************
+
+Program Size: data=22.1 xdata=0 code=429
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

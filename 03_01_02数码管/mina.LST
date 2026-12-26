@@ -1,0 +1,80 @@
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 16:32:43 PAGE 1   
+
+
+C51 COMPILER V9.01, COMPILATION OF MODULE MINA
+OBJECT MODULE PLACED IN mina.OBJ
+COMPILER INVOKED BY: e:\Keil\C51\BIN\C51.EXE mina.c BROWSE DEBUG OBJECTEXTEND
+
+line level    source
+
+   1          #include <reg52.h>
+   2          
+   3          /*
+   4           * 8 位数码管动态扫描显示 1~8
+   5           *
+   6           * 段选：P0 → 74HC245(A→B) → 两只管 a~dp 并联
+   7           * 位选：P2.0→138.A, P2.1→138.B, P2.2→138.C → Y0~Y7
+   8           *
+   9           * ★ 仿真不亮时先查硬件：
+  10           *   1) 74HC245 的 DIR(1) 必须接 VCC（不能接 GND）
+  11           *   2) Keil 生成 project.hex，Proteus 里 AT89C51 已加载该文件
+  12           */
+  13          
+  14          sbit LSA = P2 ^ 0; /* 138-A */
+  15          sbit LSB = P2 ^ 1; /* 138-B */
+  16          sbit LSC = P2 ^ 2; /* 138-C */
+  17          
+  18          /* 共阴段码 0~9 */
+  19          unsigned char code SegCode[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66,
+  20                                          0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+  21          
+  22          unsigned char code DispBuf[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+  23          
+  24          void Delay1ms(unsigned int ms) {
+  25   1        unsigned int i, j;
+  26   1        for (i = ms; i > 0; i--)
+  27   1          for (j = 110; j > 0; j--)
+  28   1            ;
+  29   1      }
+  30          
+  31          void SelectDigit(unsigned char pos) {
+  32   1        LSA = pos & 0x01;
+  33   1        LSB = (pos >> 1) & 0x01;
+  34   1        LSC = (pos >> 2) & 0x01;
+  35   1      }
+  36          
+  37          void DigDisplay(void) {
+  38   1        unsigned char i;
+  39   1      
+  40   1        for (i = 0; i < 8; i++) {
+  41   2          SelectDigit(i);
+  42   2          P0 = SegCode[DispBuf[i]];
+  43   2          Delay1ms(2);
+  44   2          P0 = 0x00; /* 换位前消隐 */
+  45   2        }
+  46   1      }
+  47          
+  48          void main(void) {
+  49   1        P0 = 0x00;
+  50   1        P2 = 0x00;
+  51   1      
+  52   1        while (1) {
+  53   2          DigDisplay();
+  54   2        }
+  55   1      }
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 16:32:43 PAGE 2   
+
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     92    ----
+   CONSTANT SIZE    =     18    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

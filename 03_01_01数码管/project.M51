@@ -1,0 +1,136 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        12/26/2026  18:05:23  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+E:\KEIL\C51\BIN\BL51.EXE mina.obj TO project
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  mina.obj (MINA)
+  E:\KEIL\C51\LIB\C51S.LIB (?C_STARTUP)
+
+
+LINK MAP OF MODULE:  project (MINA)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            IDATA   0008H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     07FDH                  *** GAP ***
+            CODE    0800H     0021H     UNIT         ?PR?DIGDISPLAY?MINA
+            CODE    0821H     001EH     UNIT         ?PR?_DELAY1MS?MINA
+            CODE    083FH     0013H     UNIT         ?PR?_SELECTDIGIT?MINA
+            CODE    0852H     0011H     UNIT         ?CO?MINA
+            CODE    0863H     000CH     UNIT         ?C_C51STARTUP
+            CODE    086FH     000AH     UNIT         ?PR?MAIN?MINA
+
+
+
+OVERLAY MAP OF MODULE:   project (MINA)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MINA
+
+?PR?MAIN?MINA
+  +--> ?PR?DIGDISPLAY?MINA
+
+?PR?DIGDISPLAY?MINA
+  +--> ?PR?_SELECTDIGIT?MINA
+  +--> ?CO?MINA
+  +--> ?PR?_DELAY1MS?MINA
+
+
+
+SYMBOL TABLE OF MODULE:  project (MINA)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+BL51 BANKED LINKER/LOCATER V6.22                                                      12/26/2026  18:05:23  PAGE 2
+
+
+  -------         MODULE        MINA
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  C:0821H         PUBLIC        _Delay1ms
+  D:00A8H         PUBLIC        IE
+  D:00B8H         PUBLIC        IP
+  C:0852H         PUBLIC        SegCode
+  C:086FH         PUBLIC        main
+  C:085BH         PUBLIC        DispBuf
+  D:0098H         PUBLIC        SCON
+  D:0088H         PUBLIC        TCON
+  C:083FH         PUBLIC        _SelectDigit
+  B:00A0H.2       PUBLIC        LSA
+  B:00A0H.3       PUBLIC        LSB
+  B:00A0H.4       PUBLIC        LSC
+  D:00C8H         PUBLIC        T2CON
+  C:0800H         PUBLIC        DigDisplay
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          _DELAY1MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0006H         SYMBOL        i
+  D:0004H         SYMBOL        j
+  -------         ENDDO         
+  C:0821H         LINE#         42
+  C:0821H         LINE#         44
+  C:082AH         LINE#         45
+  C:083EH         LINE#         47
+  -------         ENDPROC       _DELAY1MS
+  -------         PROC          _SELECTDIGIT
+  D:0007H         SYMBOL        pos
+  C:083FH         LINE#         50
+  C:083FH         LINE#         51
+  C:0843H         LINE#         52
+  C:0849H         LINE#         53
+  C:0851H         LINE#         54
+  -------         ENDPROC       _SELECTDIGIT
+  -------         PROC          DIGDISPLAY
+  -------         DO            
+  D:0003H         SYMBOL        i
+  -------         ENDDO         
+  C:0800H         LINE#         61
+  C:0800H         LINE#         64
+  C:0802H         LINE#         65
+  C:0807H         LINE#         66
+  C:0812H         LINE#         67
+  C:0819H         LINE#         68
+  C:081CH         LINE#         69
+  C:0820H         LINE#         70
+  -------         ENDPROC       DIGDISPLAY
+  -------         PROC          MAIN
+  C:086FH         LINE#         72
+  C:086FH         LINE#         73
+  C:0872H         LINE#         74
+BL51 BANKED LINKER/LOCATER V6.22                                                      12/26/2026  18:05:23  PAGE 3
+
+
+  C:0874H         LINE#         76
+  C:0874H         LINE#         77
+  C:0877H         LINE#         78
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MINA
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 006DH BYTE ( 5%) *
+******************************************************************************
+
+Program Size: data=9.0 xdata=0 code=124
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

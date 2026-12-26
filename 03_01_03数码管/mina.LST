@@ -1,0 +1,203 @@
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 18:17:28 PAGE 1   
+
+
+C51 COMPILER V9.01, COMPILATION OF MODULE MINA
+OBJECT MODULE PLACED IN mina.OBJ
+COMPILER INVOKED BY: e:\Keil\C51\BIN\C51.EXE mina.c BROWSE DEBUG OBJECTEXTEND
+
+line level    source
+
+   1          #include <reg52.h>
+   2          
+   3          /*
+   4           * ========== 先搞懂：为啥一直扫描，数字还能变？ ==========
+   5           *
+   6           * 数码管 8 位是「共用段线」的，同一时刻只能亮 1 位。
+   7           * 所以必须飞快地轮流点：第0位→第1位→…→第7位→再回到第0位……
+   8           * 这叫「动态扫描」。扫得够快，人眼就觉得 8 位同时亮。
+   9           *
+  10           * 扫描时读的是 DispBuf[]：
+  11           *   DigDisplay() 只负责「按 DispBuf 把各位画出来」
+  12           *   它不管几点，只认缓冲里现在存的是几。
+  13           *
+  14           * 数字怎么变？
+  15           *   Timer0 中断在后台计时：每过 1 秒 sec++，并置 time_update=1
+  16           *   主循环发现标志后，调用 UpdateDispBuf() 改 DispBuf 的内容
+  17           *   下一次扫描就会按新内容显示 → 你就看到秒在跳
+  18           *
+  19           * 比喻：
+  20           *   DigDisplay  = 投影仪不停刷新画面（必须一直转）
+  21           *   DispBuf     = 胶片/幻灯片内容
+  22           *   UpdateDispBuf = 换一张新幻灯片（只有时间变了才换）
+  23           *
+  24           * 显示格式（左→右）：时十 时个 - 分十 分个 - 秒十 秒个
+  25           * 本板位选 i=0 在最右边，所以 DispBuf[0] = 秒的个位
+  26           *
+  27           * 段选 P0；位选 P2.2/P2.3/P2.4 → 74HC138
+  28           * bit: 0 1 2 3 4 5 6 7
+  29           * 段:  a b c d e f g dp
+  30           */
+  31          
+  32          /* ---------- 位选脚：告诉 138「现在点亮第几位」 ---------- */
+  33          sbit LSA = P2 ^ 2; /* 138 的 A */
+  34          sbit LSB = P2 ^ 3; /* 138 的 B */
+  35          sbit LSC = P2 ^ 4; /* 138 的 C */
+  36          
+  37          /*
+  38           * 段码表：数字 → P0 要输出的电平
+  39           * 下标 0~9 是数字；下标 10 是分隔符 '-'（只亮 g 段）
+  40           */
+  41          unsigned char code SegCode[] = {
+  42              0x3F, /* 0 */
+  43              0x06, /* 1 */
+  44              0x5B, /* 2 */
+  45              0x4F, /* 3 */
+  46              0x66, /* 4 */
+  47              0x6D, /* 5 */
+  48              0x7D, /* 6 */
+  49              0x07, /* 7 */
+  50              0x7F, /* 8 */
+  51              0x6F, /* 9 */
+  52              0x40  /* 10: '-' */
+  53          };
+  54          
+  55          /*
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 18:17:28 PAGE 2   
+
+  56           * 显示缓冲（放在 RAM，可随时改）
+  57           * DigDisplay 每一轮扫描都读它；
+  58           * UpdateDispBuf 改它之后，画面内容就变了。
+  59           */
+  60          unsigned char DispBuf[8];
+  61          
+  62          /* 当前时间；改这三个数 = 改开机显示的初始时间 */
+  63          unsigned char hour = 18;
+  64          unsigned char min = 13;
+  65          unsigned char sec = 20;
+  66          
+  67          unsigned int ms_cnt = 0; /* 中断里累加的毫秒数，到 1000 算 1 秒 */
+  68          bit time_update = 1;     /* 1=需要把时间重新写入 DispBuf；上电先刷一次 */
+  69          
+  70          /* ---------- 定时器：在「后台」走时，不占用扫描 ---------- */
+  71          /* 12MHz 晶振：机器周期 1us，装初值 65536-1000 → 约每 1ms 中断一次 */
+  72          void Timer0Init(void) {
+  73   1        TMOD &= 0xF0;
+  74   1        TMOD |= 0x01; /* 定时器0，16 位模式 */
+  75   1        TH0 = 0xFC;   /* 初值高字节 */
+  76   1        TL0 = 0x18;   /* 初值低字节 */
+  77   1        ET0 = 1;      /* 允许定时器0中断 */
+  78   1        EA = 1;       /* 开总中断 */
+  79   1        TR0 = 1;      /* 启动定时器 */
+  80   1      }
+  81          
+  82          /*
+  83           * 中断服务：大约每 1ms 进来一次
+  84           * 注意：这里只改 hour/min/sec 和标志，不要在这里扫数码管
+  85           * （中断要短；扫描交给主循环慢慢做）
+  86           */
+  87          void Timer0_ISR(void) interrupt 1 {
+  88   1        TH0 = 0xFC; /* 重装初值，否则下一拍不准 */
+  89   1        TL0 = 0x18;
+  90   1      
+  91   1        ms_cnt++;
+  92   1        if (ms_cnt >= 1000) { /* 满 1000ms → 过了 1 秒 */
+  93   2          ms_cnt = 0;
+  94   2          sec++;
+  95   2          if (sec >= 60) {
+  96   3            sec = 0;
+  97   3            min++;
+  98   3            if (min >= 60) {
+  99   4              min = 0;
+ 100   4              hour++;
+ 101   4              if (hour >= 24)
+ 102   4                hour = 0;
+ 103   4            }
+ 104   3          }
+ 105   2          time_update = 1; /* 告诉主循环：DispBuf 该换新数字了 */
+ 106   2        }
+ 107   1      }
+ 108          
+ 109          /*
+ 110           * 把 hour/min/sec 「翻译」成 8 位要显示的内容，写入 DispBuf
+ 111           * 只有时间变了才调用；扫描函数只读 DispBuf，不直接读 hour
+ 112           */
+ 113          void UpdateDispBuf(void) {
+ 114   1        DispBuf[7] = hour / 10; /* 最左：时的十位 */
+ 115   1        DispBuf[6] = hour % 10; /* 时的个位 */
+ 116   1        DispBuf[5] = 10;        /* '-' */
+ 117   1        DispBuf[4] = min / 10;
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 18:17:28 PAGE 3   
+
+ 118   1        DispBuf[3] = min % 10;
+ 119   1        DispBuf[2] = 10; /* '-' */
+ 120   1        DispBuf[1] = sec / 10;
+ 121   1        DispBuf[0] = sec % 10; /* 最右：秒的个位 */
+ 122   1      }
+ 123          
+ 124          /* 粗延时，给每一位亮一小会儿用（约 ms 毫秒） */
+ 125          void Delay1ms(unsigned int ms) {
+ 126   1        unsigned int i, j;
+ 127   1        for (i = ms; i > 0; i--)
+ 128   1          for (j = 110; j > 0; j--)
+ 129   1            ;
+ 130   1      }
+ 131          
+ 132          /* 选中第 pos 位（0~7）：把 pos 的二进制送到 138 的 A/B/C */
+ 133          void SelectDigit(unsigned char pos) {
+ 134   1        LSA = pos & 0x01;
+ 135   1        LSB = (pos >> 1) & 0x01;
+ 136   1        LSC = (pos >> 2) & 0x01;
+ 137   1      }
+ 138          
+ 139          /*
+ 140           * 扫一轮 8 位 = 「画一帧」
+ 141           * 关键：永远是 SegCode[ DispBuf[i] ]
+ 142           * 所以：
+ 143           *   - DispBuf 不变 → 一直显示同一个时间
+ 144           *   - DispBuf 被 UpdateDispBuf 改过 → 下一轮扫描数字就变了
+ 145           * 必须反复调用，停扫画面就灭/只剩一位闪
+ 146           */
+ 147          void DigDisplay(void) {
+ 148   1        unsigned char i;
+ 149   1      
+ 150   1        for (i = 0; i < 8; i++) {
+ 151   2          SelectDigit(i);           /* 点亮第 i 位 */
+ 152   2          P0 = SegCode[DispBuf[i]]; /* 按缓冲里的数字送段码 */
+ 153   2          Delay1ms(2);              /* 亮一会儿 */
+ 154   2          P0 = 0x00;                /* 熄灭再切下一位，防鬼影 */
+ 155   2        }
+ 156   1      }
+ 157          
+ 158          void main(void) {
+ 159   1        P0 = 0x00;
+ 160   1        P2 = 0x00;
+ 161   1      
+ 162   1        Timer0Init();    /* 后台开始计时 */
+ 163   1        UpdateDispBuf(); /* 先把初始时间写进 DispBuf */
+ 164   1      
+ 165   1        while (1) {
+ 166   2          /* 时间变了？换「幻灯片」内容 */
+ 167   2          if (time_update) {
+ 168   3            time_update = 0;
+ 169   3            UpdateDispBuf(); /* 只改 DispBuf，不直接操作数码管 */
+ 170   3          }
+ 171   2          /* 不管时间变不变，都要一直扫描，画面才维持住 */
+ 172   2          DigDisplay();
+ 173   2        }
+ 174   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    256    ----
+   CONSTANT SIZE    =     11    ----
+C51 COMPILER V9.01   MINA                                                                  12/26/2026 18:17:28 PAGE 4   
+
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     13    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
